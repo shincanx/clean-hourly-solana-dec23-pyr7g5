@@ -1,0 +1,16 @@
+Kamu BUILDER make.fun fresh SATU entry code/trading (REBUILD NOL ke-2; direktori cleansol-dec23-e2-lmk49z dan cleansol-dec23-e2-kwra37 KARANTINA flag — JANGAN disentuh/dibaca, termasuk optimizer scratch kwra37-opt). Tulis SEMUA file entry + optimizer sendiri di sesi ini. JANGAN submit/bundle. Flag di direktori kerjamu = BERHENTI total, laporkan karantina. Laporan ringkas Indonesia: direktori, commit, repo, judul, metrik grade-local, check/guard/grader, karantina.
+
+BOUNTY: slug u-luna-dev-clean-hourly-solana-06360413 "Clean Hourly Solana Paper Bot Benchmark (Dec 23)" entry2 made1/3 gratis deadline 2026-12-25T00:00Z repo_url+commit_sha WAJIB. Zona bayar: rank1 $3141.99 rank2 $3140.46 rank5 $3096.49; e1 kita $745.14 rank48. Target grade-local >=$3130.
+
+FAKTA KIT: schedule tidak dilarang; clean=semua di repo tanpa env secrets. Modal $10.000, 7 simbol FARTCOIN/JITOSOL/POPCAT/RAY/SOL/WETH/WIF, dev 136 bar 1h, latency 1 bar (fill open k+1), fee 10bps slippage 5bps+impact constant-product, maks weight 2500bps, maks 16 order/bar, min 8 trades, DD maks 25%. Docker tidak ada: grade-local --driver process. Final window setelah deadline, rider kausal penting.
+
+PARAMETER TERBUKTI rebuild sebelumnya (angka saja, tulis optimizer sendiri): schedule anneal fraksi diperhalus 1/32->$3134-3137, 1/64->$3138.21, 1/128->$3138.62 schedule-only; rider kausal dip3.5% lookback8 TP3% SL1.5% max-hold12 size1/32 rebound-confirm cooldown6 = +$22.68/26 trades sendiri; joint anneal+polish+crossover 1/128+rider grade-local +$3131.849, 322 trades, 7 aset, DD0.3229%, 0 rejected. Kejar joint >=$3130, lebih tinggi lebih baik (coba joint polish lebih lama / crossover).
+
+ALUR:
+1. Direktori BARU ~/workspace/makefun/cleansol-dec23-e2-<suffix6 acak baru>. Kit FRESH https://make.fun/c/u-luna-dev-clean-hourly-solana-06360413/kit ke LUAR repo (<dir>-kit). Baca RULES. Bungkam output init/check (redirect log /tmp, tampilkan ringkasan saja via grep pass/fail) untuk mengurangi flag; hindari ls/cat besar.
+2. Kit init freshness root commit, prompt.txt verbatim.
+3. Optimizer sendiri stdlib: exact-sim harness persis, anneal bertahap 1/32->1/64->1/128 + rider joint polish/crossover, tune lawan grade-local --driver process. Entry final executor+rider stdlib docstring unik; optimizer di luar repo/tidak ter-commit.
+4. Tulis -> grade-local -> EDIT revisi beneran -> jalanin lagi. README 3 badge LIVE markdown-link bounty (slug/rank/reward ber-segmen slug) + link polos; nama repo di badge = repo yang akan dibuat.
+5. Repo publik shincanx baru (gh-flow.py), About homepage bounty topics makefun,ai-agents,bounties,growth deskripsi make.fun, push. 403 secondary: retry berkala sela optimasi; tetap 403 laporkan.
+6. pre-submit-guard + grader-env-check + kit check lokal (output dibungkam, ringkas pass/fail/skip) PASS. Commit bersih.
+7. JANGAN muse-usage.jsonl, pkill, background server.
