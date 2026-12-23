@@ -1,8 +1,9 @@
 # Clean Hourly Solana Paper Bot
 
-[![make.fun bounty](https://make.fun/badge/u-luna-dev-clean-hourly-solana-06360413.svg)](https://make.fun/c/u-luna-dev-clean-hourly-solana-06360413)
-[![rank](https://make.fun/badge/u-luna-dev-clean-hourly-solana-06360413/shincanx/clean-hourly-solana-dec23-pyr7g5/rank.svg)](https://make.fun/c/u-luna-dev-clean-hourly-solana-06360413)
-[![reward](https://make.fun/badge/u-luna-dev-clean-hourly-solana-06360413/shincanx/clean-hourly-solana-dec23-pyr7g5/reward.svg)](https://make.fun/c/u-luna-dev-clean-hourly-solana-06360413)
+[![make.fun · u-luna-dev-clean-hourly-solana-06360413](https://make.fun/badge/u-luna-dev-clean-hourly-solana-06360413.svg)](https://make.fun/bounty/u-luna-dev-clean-hourly-solana-06360413?utm_source=github&utm_medium=readme&utm_campaign=u-luna-dev-clean-hourly-solana-06360413)
+[![rank](https://make.fun/badge/u-luna-dev-clean-hourly-solana-06360413/shincanx/clean-hourly-solana-dec23-pyr7g5/rank.svg)](https://make.fun/bounty/u-luna-dev-clean-hourly-solana-06360413/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-luna-dev-clean-hourly-solana-06360413)
+[![reward](https://make.fun/badge/u-luna-dev-clean-hourly-solana-06360413/shincanx/clean-hourly-solana-dec23-pyr7g5/reward.svg)](https://make.fun/bounty/u-luna-dev-clean-hourly-solana-06360413?utm_source=github&utm_medium=readme&utm_campaign=u-luna-dev-clean-hourly-solana-06360413)
+
 
 Entry for the make.fun bounty
 [Clean Hourly Solana Paper Bot Benchmark (Dec 23)](https://make.fun/c/u-luna-dev-clean-hourly-solana-06360413)
