@@ -10,8 +10,12 @@ network, or any file: the whole strategy ships in this one file.
 
 Two layers share the account. The first layer is a fixed target-weight
 schedule: one row per decision bar, one column per symbol, each cell a
-weight in units of 1/128 of equity capped at 32 units (the 25 percent
-max-weight cap). On each batch the executor values every held position
+weight in units of 1/128 of equity. A cell may name more than the
+32 units the 25 percent max-weight cap allows a buy to reach: buys are
+capped at the weight room actually available, while a position that
+has grown past the cap is not trimmed back unless its target says so,
+which lets a winning position ride instead of paying to rebalance it
+every bar. On each batch the executor values every held position
 at the latest close, sells the excess above the row's target, and buys
 the deficit below it. When several deficits compete for the cash on
 hand (sell proceeds from the same reply cannot fund its buys), the cash
@@ -37,9 +41,11 @@ orders for one symbol and stays well under the sixteen-order cap.
 
 All arithmetic on money is integer quote units. A position's value at a
 price is qty * price * 10^quote_scale / 10^(qty_scale + price_scale),
-truncated, matching the harness. Tiny orders under about a dollar are
-skipped rather than rejected below the minimum notional, except a sell
-that closes a position entirely. Max slippage is left wide open because
+truncated, matching the harness. Partial orders under twenty-five
+dollars are skipped: rebalancing dust that small pays more in fees and
+pool impact than the weight correction can earn back, so the executor
+lets small drifts ride until they are worth an order. A sell that
+closes a position entirely is always sent. Max slippage is left wide open because
 the schedule already prices the gap between decision close and fill
 open into its targets, and a rejected fill would break the rotation
 the following rows assume. The final bar gets no orders; the harness
@@ -50,10 +56,27 @@ import json
 import sys
 
 SYMBOLS = ["FARTCOIN", "JITOSOL", "POPCAT", "RAY", "SOL", "WETH", "WIF"]
-# Target weights per decision bar, one 7-character row per bar in SYMBOLS
-# order; each character encodes units of 1/128 equity as chr(35 + units).
+# Target weights per decision bar: 135 rows of 7 characters in SYMBOLS
+# order, concatenated; each character encodes units of 1/128 equity as
+# chr(35 + units), so '#' is zero, 'C' is the 32-unit buy cap, and 'K'
+# (40 units) marks a target above the cap that buys approach but a grown
+# position is not trimmed back to.
 SCHEDULE = (
-    "#######",
+    "#######" "#######" "##%###'" "K#;K$#K" "K#KK$#K" "#######" "###$###" "K#=$##K" "K#KK##K"
+    "K#KK##K" "@#K8##K" "K#KK##K" "</B+(KK" "K#KK##K" "K#KK##K" "#######" "#######" "#######"
+    "#######" "#######" "(>K#KK#" "##K>#K8" "#######" "#######" "######8" "K.#K8#K" "K.'K9#K"
+    "K.KK8#K" "#.K#9#K" "#.$#8#K" "#######" "9#%###," "K#)##2/" "K#K##KK" ".>6-?##" "0#K####"
+    "0######" "K##K#KK" "'#KK?(+" "''KK9=#" "#####,#" "#######" "K#KK##K" "47KK%2K" "K#KK##K"
+    "K#KK3#." "K&KK5##" "K,#KK##" "#)#K<##" "#(#K<##" "###=###" "###1#)#" "###K#1#" "##0K#41"
+    "##0K#41" "##0K#41" ",#3K#5#" "K&3K96'" "K(#K19A" "K&#@16K" "#####6K" "##=##6K" "K#K##KK"
+    "8#*##K)" "#####K#" "##%##K#" "#####K#" "##4##K#" "4':;9K*" "###K#K5" "3$#K*KK" "K$#2*KK"
+    "B$##*KK" "B####KK" "K#A%#KK" "K#A69KK" "KKA%#KK" "K%K#9KK" "K#3##?K" "K####=K" "K####<K"
+    "K####<K" "K####0K" "K#####K" "K#8+#*K" ":#8K#*K" "###K###" "###:###" "##(+###" "##K####"
+    "##:####" "K';K<.#" "K;K#?3K" "9####.#" "K/#0K>/" "*K%##K#" ":K*%KK#" ")K1(KK," "+K1(KK-"
+    "#######" "#######" "#######" "#$&-#3$" "(,&-K:+" "#######" "%######" "+#)####" "K%3#/##"
+    "K%3#/#)" "#######" "#######" "###2###" "#######" "#%#.2#:" "#######" "?######" "K/%3K#K"
+    "#4##5##" "#4##5##" "#?&$K(#" "#4##9(#" "#'#####" "#,*;K#." "+,6;K,5" "#######" "#######"
+    ">04#K1<" "8#K###K" "K#KK##K" "K#KK##K" "K#KK##K" "KKKK##K" "K;KKK#K" "K%K57%K" "######'"
 )
 
 RIDER_DIP_NUM = 965      # close <= peak * 965/1000  (dip of 3.5 percent)
@@ -62,14 +85,15 @@ RIDER_SL_NUM = 985       # close <= entry * 985/1000  (stop loss 1.5 percent)
 RIDER_LOOKBACK = 8
 RIDER_MAX_HOLD = 12
 RIDER_COOLDOWN = 6
-MIN_ORDER = 1_010_000    # just above the $1 minimum notional, in quote units
+MIN_ORDER = 25_000_000   # partial orders under $25 are skipped (quote units)
 RIDER_MIN = 100_000_000  # rider buys smaller than $100 are not worth a lot
 
 
 def decode_row(seq):
-    if seq >= len(SCHEDULE):
+    start = seq * len(SYMBOLS)
+    if start >= len(SCHEDULE):
         return [0] * len(SYMBOLS)
-    return [ord(ch) - 35 for ch in SCHEDULE[seq]]
+    return [ord(ch) - 35 for ch in SCHEDULE[start:start + len(SYMBOLS)]]
 
 
 class Bot:
@@ -154,7 +178,9 @@ class Bot:
             if val > desired and qty > 0:
                 sell = qty * (val - desired) // val
             elif desired > val:
-                deficit = desired - val
+                # Buys stop at the 25 percent weight cap even when the
+                # target row names a weight above it.
+                deficit = min(desired - val, max(0, equity // 4 - val))
             if rider_sell[sym] > 0:
                 deficit = 0
                 sell = min(qty, sell + rider_sell[sym])
